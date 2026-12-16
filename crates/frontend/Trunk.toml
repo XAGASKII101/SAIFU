@@ -1,7 +1,7 @@
 [build]
 target = "index.html"
-dist = "dist"
+dist = "../../web/dist"
 public_url = "/"
 
 [watch]
-ignore = ["dist", "../../target"]
+ignore = ["../../web/dist", "../../target"]

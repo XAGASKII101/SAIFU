@@ -14,11 +14,11 @@ async fn main() {
         .map(PathBuf::from)
         .ok()
         .or_else(|| {
-            let candidate = PathBuf::from("crates/frontend/dist");
+            let candidate = PathBuf::from("web/dist");
             if candidate.exists() {
                 Some(candidate)
             } else {
-                let fallback = PathBuf::from("dist");
+                let fallback = PathBuf::from("crates/frontend/dist");
                 fallback.exists().then_some(fallback)
             }
         });

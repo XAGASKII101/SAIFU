@@ -3,10 +3,11 @@
   "services": {
     "backend": {
       "root": "crates/backend",
-      "runtime": "container"
+      "runtime": "container",
+      "entrypoint": "Dockerfile"
     },
     "frontend": {
-      "root": "crates/frontend",
+      "root": "web",
       "buildCommand": "true",
       "outputDirectory": "dist"
     }
