@@ -1,3 +1,4 @@
+mod models;
 mod routes;
 mod state;
 
@@ -11,20 +12,34 @@ async fn main() {
 
     let dist_dir = std::env::var("SAIFU_DIST_DIR")
         .map(PathBuf::from)
-        .unwrap_or_else(|_| PathBuf::from("dist"));
+        .ok()
+        .or_else(|| {
+            let candidate = PathBuf::from("crates/frontend/dist");
+            if candidate.exists() {
+                Some(candidate)
+            } else {
+                let fallback = PathBuf::from("dist");
+                fallback.exists().then_some(fallback)
+            }
+        });
+
     let assets_dir = std::env::var("SAIFU_ASSETS_DIR")
         .map(PathBuf::from)
-        .unwrap_or_else(|_| PathBuf::from("assets"));
+        .ok()
+        .or_else(|| {
+            let candidate = PathBuf::from("assets");
+            candidate.exists().then_some(candidate)
+        });
 
     let port: u16 = std::env::var("PORT")
         .ok()
         .and_then(|v| v.parse().ok())
         .unwrap_or(8080);
-    let addr = SocketAddr::from(([127, 0, 0, 1], port));
+    let addr = SocketAddr::from(([0, 0, 0, 0], port));
 
     let app = routes::build_router(state, dist_dir, assets_dir);
 
-    println!("SAIFU running at http://{addr}");
+    println!("SAIFU backend listening on http://{addr}");
     let listener = tokio::net::TcpListener::bind(addr)
         .await
         .expect("failed to bind TCP listener");

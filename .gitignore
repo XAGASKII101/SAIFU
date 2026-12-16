@@ -1,2 +1,3 @@
 /target
-/dist/.trunk-lock
+/dist
+/crates/frontend/dist/.trunk-lock

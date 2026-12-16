@@ -12,6 +12,16 @@ pub fn IconInstall(#[prop(default = 18)] size: u32) -> impl IntoView {
 }
 
 #[component]
+pub fn IconArrowRight(#[prop(default = 17)] size: u32) -> impl IntoView {
+    view! {
+        <svg width=size height=size viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14" />
+            <path d="m13 6 6 6-6 6" />
+        </svg>
+    }
+}
+
+#[component]
 pub fn IconCopy(#[prop(default = 14)] size: u32) -> impl IntoView {
     view! {
         <svg width=size height=size viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -48,7 +58,26 @@ pub fn IconCheck(#[prop(default = 16)] size: u32) -> impl IntoView {
     }
 }
 
-/// Vector platform marks for iOS (Apple) and Android.
+#[component]
+pub fn IconPasskey(#[prop(default = 18)] size: u32) -> impl IntoView {
+    view! {
+        <svg width=size height=size viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="8.5" cy="11.5" r="4" />
+            <path d="M12.5 11.5H21v3M17.5 11.5v2.5" />
+        </svg>
+    }
+}
+
+#[component]
+pub fn IconLock(#[prop(default = 16)] size: u32) -> impl IntoView {
+    view! {
+        <svg width=size height=size viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="11" width="16" height="10" rx="2.5" />
+            <path d="M8 11V7.5a4 4 0 0 1 8 0V11" />
+        </svg>
+    }
+}
+
 #[component]
 pub fn PlatformIcon(id: String, #[prop(default = 18)] size: u32) -> impl IntoView {
     if id == "ios" {

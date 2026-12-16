@@ -1,5 +1,6 @@
 use crate::api::{detect_mobile_platform, fetch_install_catalog};
 use crate::components::{
+    app_experience::AppExperience,
     features_section::FeaturesSection,
     footer::Footer,
     hero::Hero,
@@ -14,6 +15,7 @@ use saifu_shared::InstallCatalog;
 pub fn App() -> impl IntoView {
     let (catalog, set_catalog) = create_signal::<Option<InstallCatalog>>(None);
     let (install_modal_open, set_install_modal_open) = create_signal(false);
+    let (in_app_flow, set_in_app_flow) = create_signal(false);
     let (selected_platform, set_selected_platform) =
         create_signal(detect_mobile_platform().to_string());
 
@@ -36,37 +38,56 @@ pub fn App() -> impl IntoView {
         set_install_modal_open.set(false);
     });
 
+    let on_continue_to_app = Callback::new(move |_| {
+        set_install_modal_open.set(false);
+        set_in_app_flow.set(true);
+    });
+
+    let on_exit_app = Callback::new(move |_| {
+        set_in_app_flow.set(false);
+    });
+
     view! {
-        <div class="app-shell">
-            <div class="ambient-stage" aria-hidden="true">
-                <div class="grid-backdrop"></div>
-            </div>
+        {move || {
+            if in_app_flow.get() {
+                return view! { <AppExperience on_exit=on_exit_app /> }.into_view();
+            }
 
-            <Navbar on_open_install=on_open_install />
+            view! {
+                <div class="app-shell">
+                    <div class="ambient-stage" aria-hidden="true">
+                        <div class="grid-backdrop"></div>
+                    </div>
 
-            <main>
-                <Hero on_open_install=on_open_install />
+                    <Navbar on_open_install=on_open_install />
 
-                <FeaturesSection />
+                    <main>
+                        <Hero on_open_install=on_open_install />
 
-                <SecuritySection on_open_install=on_open_install />
+                        <FeaturesSection />
 
-                <InstallSection
-                    catalog=catalog
-                    selected_platform=selected_platform
-                    set_selected_platform=set_selected_platform
-                />
-            </main>
+                        <SecuritySection on_open_install=on_open_install />
 
-            <Footer on_open_install=on_open_install />
+                        <InstallSection
+                            catalog=catalog
+                            selected_platform=selected_platform
+                            set_selected_platform=set_selected_platform
+                            on_continue_to_app=on_continue_to_app
+                        />
+                    </main>
 
-            <InstallModal
-                is_open=install_modal_open
-                on_close=on_close_install
-                catalog=catalog
-                selected_platform=selected_platform
-                set_selected_platform=set_selected_platform
-            />
-        </div>
+                    <Footer on_open_install=on_open_install />
+
+                    <InstallModal
+                        is_open=install_modal_open
+                        on_close=on_close_install
+                        on_continue_to_app=on_continue_to_app
+                        catalog=catalog
+                        selected_platform=selected_platform
+                        set_selected_platform=set_selected_platform
+                    />
+                </div>
+            }.into_view()
+        }}
     }
 }

@@ -1,5 +1,5 @@
 use crate::api::copy_to_clipboard;
-use crate::components::icons::{IconClose, IconCopy, PlatformIcon};
+use crate::components::icons::{IconArrowRight, IconClose, IconCopy, PlatformIcon};
 use crate::components::RealQrCode;
 use leptos::*;
 use saifu_shared::{InstallCatalog, InstallPlatform};
@@ -9,6 +9,7 @@ pub fn InstallSection(
     catalog: ReadSignal<Option<InstallCatalog>>,
     selected_platform: ReadSignal<String>,
     set_selected_platform: WriteSignal<String>,
+    on_continue_to_app: Callback<()>,
 ) -> impl IntoView {
     let (copied_url, set_copied_url) = create_signal(false);
 
@@ -102,7 +103,7 @@ pub fn InstallSection(
 
                         <div class="install-detail-card">
                             {move || match active_plat.get() {
-                                Some(p) => render_mobile_install_card(p, copied_url, set_copied_url),
+                                Some(p) => render_mobile_install_card(p, copied_url, set_copied_url, on_continue_to_app),
                                 None => view! { <div>"Loading..."</div> }.into_view(),
                             }}
                         </div>
@@ -117,6 +118,7 @@ pub fn InstallSection(
 pub fn InstallModal(
     is_open: ReadSignal<bool>,
     on_close: Callback<()>,
+    on_continue_to_app: Callback<()>,
     catalog: ReadSignal<Option<InstallCatalog>>,
     selected_platform: ReadSignal<String>,
     set_selected_platform: WriteSignal<String>,
@@ -192,7 +194,7 @@ pub fn InstallModal(
                         </div>
 
                         {move || match active_plat.get() {
-                            Some(p) => render_mobile_install_card(p, copied_url, set_copied_url),
+                            Some(p) => render_mobile_install_card(p, copied_url, set_copied_url, on_continue_to_app),
                             None => view! { <div>"Loading..."</div> }.into_view(),
                         }}
                     </div>
@@ -206,6 +208,7 @@ fn render_mobile_install_card(
     p: InstallPlatform,
     copied_url: ReadSignal<bool>,
     set_copied_url: WriteSignal<bool>,
+    on_continue_to_app: Callback<()>,
 ) -> View {
     let url_for_copy = p.download_url.clone();
     let qr_data = p.download_url.clone();
@@ -259,6 +262,14 @@ fn render_mobile_install_card(
                 >
                     <img src=p.badge_path alt=format!("Get Saifu on {}", p.store_name) />
                 </a>
+
+                <button
+                    class="btn-install"
+                    on:click=move |_| on_continue_to_app.call(())
+                >
+                    "I've installed — Continue to App"
+                    <IconArrowRight size=16 />
+                </button>
             </div>
         </div>
     }.into_view()

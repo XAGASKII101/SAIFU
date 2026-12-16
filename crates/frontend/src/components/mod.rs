@@ -1,3 +1,4 @@
+pub mod app_experience;
 pub mod features_section;
 pub mod footer;
 pub mod hero;

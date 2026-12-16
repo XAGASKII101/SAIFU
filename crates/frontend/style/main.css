@@ -707,7 +707,326 @@ body {
 
 .install-badge-cta {
     display: flex;
-    justify-content: flex-start;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+/* ===== Full-Screen Background Launch / Splash Screen ===== */
+.splash-launch-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: radial-gradient(circle at center, #ffffff 30%, #f1f0f5 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.splash-bg-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+.splash-overlay-controls {
+    position: fixed;
+    right: max(20px, env(safe-area-inset-right));
+    bottom: max(24px, env(safe-area-inset-bottom));
+    z-index: 125;
+}
+
+.splash-skip-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(62, 5, 126, 0.16);
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--saifu-purple);
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(62, 5, 126, 0.1);
+}
+
+.splash-skip-btn:hover {
+    background: #ffffff;
+    border-color: var(--saifu-purple);
+}
+
+/* ===== In-App Experience Flow (Onboarding -> Auth) ===== */
+.app-flow-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background:
+        radial-gradient(circle at 15% 12%, rgba(235, 226, 255, 0.7) 0%, transparent 45%),
+        radial-gradient(circle at 85% 18%, rgba(255, 240, 199, 0.55) 0%, transparent 42%),
+        #ffffff;
+}
+
+.app-flow-topbar {
+    width: min(920px, calc(100% - 32px));
+    margin: 16px auto 0;
+    padding: 12px 18px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--border-subtle);
+    box-shadow: 0 8px 24px rgba(62, 5, 126, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.app-flow-main {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: 28px 16px 48px;
+}
+
+.app-stage-card {
+    width: 100%;
+    background: #ffffff;
+    border: 1px solid var(--border-subtle);
+    border-radius: 28px;
+    padding: 28px;
+    box-shadow: var(--shadow-elevated);
+}
+
+.intro-video-card {
+    max-width: 720px;
+}
+
+.intro-video-frame {
+    border-radius: 20px;
+    overflow: hidden;
+    background: #f5f2fc;
+    border: 1px solid var(--border-subtle);
+    margin-bottom: 18px;
+}
+
+.intro-video-el {
+    width: 100%;
+    height: auto;
+    display: block;
+    max-height: 440px;
+    object-fit: contain;
+}
+
+.intro-video-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.onboarding-card {
+    max-width: 480px;
+    text-align: center;
+}
+
+.onboarding-media {
+    height: 190px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+    border-radius: 20px;
+    background: radial-gradient(circle, rgba(235, 226, 255, 0.72) 0%, rgba(255, 245, 219, 0.4) 65%, #ffffff 100%);
+}
+
+.onboarding-media img {
+    max-height: 155px;
+    max-width: 85%;
+    object-fit: contain;
+    display: block;
+}
+
+.onboarding-title {
+    font-size: 1.55rem;
+    line-height: 1.15;
+    margin-bottom: 10px;
+    color: var(--ink-primary);
+}
+
+.onboarding-body {
+    font-size: 0.96rem;
+    color: var(--ink-secondary);
+    margin-bottom: 20px;
+}
+
+.onboarding-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 22px;
+}
+
+.onboard-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    border: none;
+    background: rgba(62, 5, 126, 0.2);
+    cursor: pointer;
+    padding: 0;
+}
+
+.onboard-dot.active {
+    width: 24px;
+    background: var(--saifu-purple);
+}
+
+.onboarding-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.onboarding-actions > button {
+    flex: 1;
+    min-width: 130px;
+}
+
+.auth-card {
+    max-width: 440px;
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 18px;
+}
+
+.auth-shield-icon {
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+    margin: 0 auto 10px;
+    display: block;
+}
+
+.auth-title {
+    font-size: 1.5rem;
+    margin-bottom: 6px;
+}
+
+.auth-subtitle {
+    font-size: 0.92rem;
+    color: var(--ink-secondary);
+}
+
+.auth-tabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-bottom: 16px;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.auth-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--ink-secondary);
+}
+
+.auth-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 13px;
+    border-radius: 12px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-alabaster);
+    font-family: inherit;
+    font-size: 0.95rem;
+    color: var(--ink-primary);
+    outline: none;
+}
+
+.auth-input:focus {
+    background: #ffffff;
+    border-color: var(--saifu-violet);
+}
+
+.auth-error {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #fef2f2;
+    border: 1px solid rgba(220, 38, 38, 0.25);
+    color: #991b1b;
+    font-size: 0.84rem;
+    font-weight: 600;
+}
+
+.auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 0;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+}
+
+.auth-divider::before,
+.auth-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border-subtle);
+}
+
+.auth-success-badge {
+    width: 52px;
+    height: 52px;
+    border-radius: 999px;
+    background: #ecfdf5;
+    color: #059669;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 12px;
+}
+
+.auth-session-box {
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: var(--bg-alabaster);
+    border: 1px solid var(--border-subtle);
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: left;
+    font-size: 0.86rem;
+}
+
+.auth-session-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.auth-session-row span {
+    color: var(--ink-muted);
 }
 
 .bucket-tabs {
