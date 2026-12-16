@@ -4,21 +4,54 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>SAIFU — Custodial Crypto Wallet for iOS & Android</title>
-    <meta name="description" content="SAIFU is a custodial crypto wallet built for iOS and Android. Manage Spot, Funding, and Earn accounts with instant conversion and passkey security." />
+    <meta name="description" content="SAIFU is a custodial crypto wallet built for iOS and Android. Hold, convert, earn, and spend across Spot, Funding, and Earn accounts." />
+    <meta name="theme-color" content="#3e057e" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Saifu" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
     
-    <link rel="stylesheet" href="/main-9d2ba995b7370d11.css" integrity="sha384-/oOD3AhVZN3PRYk7KSFNRFEhD+WMXPOph0Qb002ICJ3Nnf5rDtdzEi2ahUbxHJQs"/>
-    <link rel="icon" type="image/png" href="/assets/saifu-logo.png" />
-<link rel="modulepreload" href="/saifu-frontend-54f2bd304aa42be.js" crossorigin="anonymous" integrity="sha384-/4tqATueDrzR6kGFri2bqvH7y3bEuInnFx6mlB/cVi4JNTphXF1xk/gv0nPoWj3e"><link rel="preload" href="/saifu-frontend-a1e375a1ae57d965_bg.wasm" crossorigin="anonymous" integrity="sha384-mQja4B72Iesse8lw4eNQYzxNWAoO2RGWezpNPptyvOqBGJMlqZHaBB4A/D0aeu35" as="fetch" type="application/wasm"></head>
+    
+    
+    <link rel="stylesheet" href="/main-c7815e3414a4893e.css" integrity="sha384-G8L9GmjdbplzjXBO41W7IzNnO87aqmHFLm+xZyaiwXyMCDullAUljIf5nfhSr/Xp"/>
+    <link rel="icon" type="image/png" href="/assets/pwa-192.png" />
+    <script>
+      window.__saifuInstallPrompt = null;
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        window.__saifuInstallPrompt = e;
+        window.dispatchEvent(new CustomEvent("saifu-pwa-ready"));
+      });
+      window.__saifuTriggerInstall = async function () {
+        var evt = window.__saifuInstallPrompt;
+        if (!evt) return "unavailable";
+        try {
+          evt.prompt();
+          var choice = await evt.userChoice;
+          window.__saifuInstallPrompt = null;
+          return choice && choice.outcome ? choice.outcome : "dismissed";
+        } catch (_) {
+          return "unavailable";
+        }
+      };
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("/sw.js").catch(function () {});
+        });
+      }
+    </script>
+<link rel="modulepreload" href="/saifu-frontend-7d96d8fdd9c5cb64.js" crossorigin="anonymous" integrity="sha384-M/CfgLQHrbhWMEgbESc+P2zBAmvbe+0lvSmz3PC1NrVA1iMYx0/l0ociYtIQ2rLQ"><link rel="preload" href="/saifu-frontend-60a61165e1cc7bb0_bg.wasm" crossorigin="anonymous" integrity="sha384-P33M3mA9b5Mnu3J/+rHOxdLwfXyLVIvnZgqmu7gmyt5jNe0zsJBl+JYpLjvXA50F" as="fetch" type="application/wasm"></head>
 <body>
     <div id="saifu-root"></div>
 
 <script type="module">
-import init, * as bindings from '/saifu-frontend-54f2bd304aa42be.js';
+import init, * as bindings from '/saifu-frontend-7d96d8fdd9c5cb64.js';
 
-const wasm = await init({ module_or_path: '/saifu-frontend-a1e375a1ae57d965_bg.wasm' });
+const wasm = await init({ module_or_path: '/saifu-frontend-60a61165e1cc7bb0_bg.wasm' });
 
 
 window.wasmBindings = bindings;

@@ -4,13 +4,46 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>SAIFU — Custodial Crypto Wallet for iOS & Android</title>
-    <meta name="description" content="SAIFU is a custodial crypto wallet built for iOS and Android. Manage Spot, Funding, and Earn accounts with instant conversion and passkey security." />
+    <meta name="description" content="SAIFU is a custodial crypto wallet built for iOS and Android. Hold, convert, earn, and spend across Spot, Funding, and Earn accounts." />
+    <meta name="theme-color" content="#3e057e" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Saifu" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
     <link data-trunk rel="copy-dir" href="../../assets" />
+    <link data-trunk rel="copy-file" href="manifest.webmanifest" />
+    <link data-trunk rel="copy-file" href="sw.js" />
     <link data-trunk rel="css" href="style/main.css" />
-    <link rel="icon" type="image/png" href="/assets/saifu-logo.png" />
+    <link rel="icon" type="image/png" href="/assets/pwa-192.png" />
+    <script>
+      window.__saifuInstallPrompt = null;
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        window.__saifuInstallPrompt = e;
+        window.dispatchEvent(new CustomEvent("saifu-pwa-ready"));
+      });
+      window.__saifuTriggerInstall = async function () {
+        var evt = window.__saifuInstallPrompt;
+        if (!evt) return "unavailable";
+        try {
+          evt.prompt();
+          var choice = await evt.userChoice;
+          window.__saifuInstallPrompt = null;
+          return choice && choice.outcome ? choice.outcome : "dismissed";
+        } catch (_) {
+          return "unavailable";
+        }
+      };
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("/sw.js").catch(function () {});
+        });
+      }
+    </script>
 </head>
 <body>
     <div id="saifu-root"></div>

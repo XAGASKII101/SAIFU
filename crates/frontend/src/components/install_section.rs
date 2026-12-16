@@ -1,5 +1,5 @@
-use crate::api::copy_to_clipboard;
-use crate::components::icons::{IconArrowRight, IconClose, IconCopy, PlatformIcon};
+use crate::api::{copy_to_clipboard, current_pwa_url, trigger_native_pwa_install};
+use crate::components::icons::{IconArrowRight, IconClose, IconCopy, IconInstall, PlatformIcon};
 use crate::components::RealQrCode;
 use leptos::*;
 use saifu_shared::{InstallCatalog, InstallPlatform};
@@ -12,6 +12,7 @@ pub fn InstallSection(
     on_continue_to_app: Callback<()>,
 ) -> impl IntoView {
     let (copied_url, set_copied_url) = create_signal(false);
+    let (install_hint, set_install_hint) = create_signal::<Option<String>>(None);
 
     let active_plat = create_memo(move |_| {
         let sel = selected_platform.get();
@@ -30,10 +31,10 @@ pub fn InstallSection(
                                 <img class="saifu-bot-img" src="/assets/saifu-bot.png" alt="Saifu Mobile Assistant" />
                                 <div>
                                     <h2 class="section-title" style="color:#ffffff;margin-bottom:6px;">
-                                        "Get Saifu on Mobile"
+                                        "Install Saifu Web App"
                                     </h2>
                                     <p style="color:rgba(255,255,255,0.84);font-size:0.96rem;">
-                                        "Available for iOS and Android."
+                                        "Works on iOS and Android right from your browser."
                                     </p>
                                 </div>
                             </div>
@@ -60,6 +61,7 @@ pub fn InstallSection(
                                                     }
                                                     on:click=move |_| {
                                                         set_copied_url.set(false);
+                                                        set_install_hint.set(None);
                                                         set_selected_platform.set(pid.clone());
                                                     }
                                                 >
@@ -80,30 +82,39 @@ pub fn InstallSection(
                             <div class="install-store-row">
                                 <button
                                     class="store-badge-btn"
-                                    aria-label="Select iOS App Store"
+                                    aria-label="Select iOS"
                                     on:click=move |_| {
                                         set_copied_url.set(false);
+                                        set_install_hint.set(None);
                                         set_selected_platform.set("ios".into());
                                     }
                                 >
-                                    <img src="/assets/badge-appstore.png" alt="Download on the App Store" />
+                                    <img src="/assets/badge-appstore.png" alt="iOS Install" />
                                 </button>
                                 <button
                                     class="store-badge-btn"
-                                    aria-label="Select Android Google Play"
+                                    aria-label="Select Android"
                                     on:click=move |_| {
                                         set_copied_url.set(false);
+                                        set_install_hint.set(None);
                                         set_selected_platform.set("android".into());
                                     }
                                 >
-                                    <img src="/assets/badge-googleplay.png" alt="Get it on Google Play" />
+                                    <img src="/assets/badge-googleplay.png" alt="Android Install" />
                                 </button>
                             </div>
                         </div>
 
                         <div class="install-detail-card">
                             {move || match active_plat.get() {
-                                Some(p) => render_mobile_install_card(p, copied_url, set_copied_url, on_continue_to_app),
+                                Some(p) => render_mobile_install_card(
+                                    p,
+                                    copied_url,
+                                    set_copied_url,
+                                    install_hint,
+                                    set_install_hint,
+                                    on_continue_to_app,
+                                ),
                                 None => view! { <div>"Loading..."</div> }.into_view(),
                             }}
                         </div>
@@ -124,6 +135,7 @@ pub fn InstallModal(
     set_selected_platform: WriteSignal<String>,
 ) -> impl IntoView {
     let (copied_url, set_copied_url) = create_signal(false);
+    let (install_hint, set_install_hint) = create_signal::<Option<String>>(None);
 
     let active_plat = create_memo(move |_| {
         let sel = selected_platform.get();
@@ -181,6 +193,7 @@ pub fn InstallModal(
                                                 style="display:inline-flex;align-items:center;gap:6px;"
                                                 on:click=move |_| {
                                                     set_copied_url.set(false);
+                                                    set_install_hint.set(None);
                                                     set_selected_platform.set(pid.clone());
                                                 }
                                             >
@@ -194,7 +207,14 @@ pub fn InstallModal(
                         </div>
 
                         {move || match active_plat.get() {
-                            Some(p) => render_mobile_install_card(p, copied_url, set_copied_url, on_continue_to_app),
+                            Some(p) => render_mobile_install_card(
+                                p,
+                                copied_url,
+                                set_copied_url,
+                                install_hint,
+                                set_install_hint,
+                                on_continue_to_app,
+                            ),
                             None => view! { <div>"Loading..."</div> }.into_view(),
                         }}
                     </div>
@@ -208,10 +228,42 @@ fn render_mobile_install_card(
     p: InstallPlatform,
     copied_url: ReadSignal<bool>,
     set_copied_url: WriteSignal<bool>,
+    install_hint: ReadSignal<Option<String>>,
+    set_install_hint: WriteSignal<Option<String>>,
     on_continue_to_app: Callback<()>,
 ) -> View {
-    let url_for_copy = p.download_url.clone();
-    let qr_data = p.download_url.clone();
+    let pwa_url = current_pwa_url();
+    let url_for_copy = pwa_url.clone();
+    let qr_data = pwa_url.clone();
+    let plat_id = p.id.clone();
+
+    let on_install_pwa = move |_| {
+        let pid = plat_id.clone();
+        spawn_local(async move {
+            let outcome = trigger_native_pwa_install().await;
+            match outcome.as_str() {
+                "accepted" => {
+                    set_install_hint.set(Some(
+                        "Saifu added to your home screen! Click 'I've installed — Continue to App' below.".to_string(),
+                    ));
+                }
+                "dismissed" => {
+                    set_install_hint.set(Some(
+                        "Install prompt dismissed. You can install anytime from your browser menu.".to_string(),
+                    ));
+                }
+                _ => {
+                    let msg = if pid == "ios" {
+                        "On iPhone/iPad Safari: tap the Share button, then choose 'Add to Home Screen'."
+                    } else {
+                        "In your browser menu (⋮), tap 'Install App' or 'Add to Home Screen' — or launch the web app directly below."
+                    };
+                    set_install_hint.set(Some(msg.to_string()));
+                }
+            }
+        });
+    };
+
     view! {
         <div>
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
@@ -235,10 +287,10 @@ fn render_mobile_install_card(
                         {format!("Scan with your {} camera", p.name)}
                     </div>
                     <p style="font-size:0.84rem;color:var(--ink-secondary);margin-bottom:10px;">
-                        {format!("Opens Saifu directly in the {}.", p.store_name)}
+                        "Opens the Saifu Web App directly on your phone."
                     </p>
                     <div class="cmd-box" style="margin:0;">
-                        <code class="mono" style="color:var(--saifu-purple);font-weight:600;font-size:0.78rem;">{p.download_url.clone()}</code>
+                        <code class="mono" style="color:var(--saifu-purple);font-weight:600;font-size:0.78rem;">{pwa_url}</code>
                         <button
                             class="preset-chip"
                             on:click=move |_| {
@@ -253,15 +305,19 @@ fn render_mobile_install_card(
                 </div>
             </div>
 
+            {move || install_hint.get().map(|msg| view! {
+                <div class="pwa-install-hint">{msg}</div>
+            })}
+
             <div class="install-badge-cta">
-                <a
-                    class="store-badge-link"
-                    href=p.download_url
-                    target="_blank"
-                    rel="noopener noreferrer"
+                <button
+                    class="btn-secondary"
+                    style="min-height:44px;padding:10px 18px;"
+                    on:click=on_install_pwa
                 >
-                    <img src=p.badge_path alt=format!("Get Saifu on {}", p.store_name) />
-                </a>
+                    <IconInstall size=17 />
+                    "Install PWA"
+                </button>
 
                 <button
                     class="btn-install"

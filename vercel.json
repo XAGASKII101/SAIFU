@@ -7,7 +7,7 @@
     },
     "frontend": {
       "root": "crates/frontend",
-      "buildCommand": "",
+      "buildCommand": "true",
       "outputDirectory": "dist"
     }
   },

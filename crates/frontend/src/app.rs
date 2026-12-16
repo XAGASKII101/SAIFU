@@ -1,4 +1,4 @@
-use crate::api::{detect_mobile_platform, fetch_install_catalog};
+use crate::api::{detect_mobile_platform, fetch_install_catalog, is_launched_as_pwa};
 use crate::components::{
     app_experience::AppExperience,
     features_section::FeaturesSection,
@@ -15,7 +15,8 @@ use saifu_shared::InstallCatalog;
 pub fn App() -> impl IntoView {
     let (catalog, set_catalog) = create_signal::<Option<InstallCatalog>>(None);
     let (install_modal_open, set_install_modal_open) = create_signal(false);
-    let (in_app_flow, set_in_app_flow) = create_signal(false);
+    // When launched as the installed PWA (/?app=1 or standalone mode), start directly at the Splash Screen -> Onboarding -> Auth
+    let (in_app_flow, set_in_app_flow) = create_signal(is_launched_as_pwa());
     let (selected_platform, set_selected_platform) =
         create_signal(detect_mobile_platform().to_string());
 

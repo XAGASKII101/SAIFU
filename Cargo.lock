@@ -1334,6 +1334,7 @@ name = "saifu-frontend"
 version = "0.1.0"
 dependencies = [
  "gloo-net",
+ "js-sys",
  "leptos",
  "qrcode",
  "saifu-shared",
@@ -1341,6 +1342,7 @@ dependencies = [
  "serde_json",
  "syn 2.0.119",
  "wasm-bindgen",
+ "wasm-bindgen-futures",
  "web-sys",
 ]
 
