@@ -1,0 +1,21 @@
+[package]
+name = "saifu-frontend"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+gloo-net = "0.6"
+leptos = { version = "0.6", features = ["csr"] }
+qrcode = { version = "0.14", default-features = false }
+saifu-shared.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+wasm-bindgen = "0.2"
+web-sys = { version = "0.3", features = [
+    "Clipboard",
+    "Navigator",
+    "Window",
+] }
+
+[build-dependencies]
+syn = { version = "2", features = ["visit-mut"] }
