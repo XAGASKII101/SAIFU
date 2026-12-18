@@ -1,4 +1,5 @@
 pub mod app_experience;
+pub mod dashboard;
 pub mod features_section;
 pub mod footer;
 pub mod hero;
@@ -41,7 +42,7 @@ pub fn RealQrCode(data: String, #[prop(default = 128)] size: u32) -> impl IntoVi
             viewBox=vb
             role="img"
             aria-label=format!("QR code for {data}")
-            style="display:block;background:#ffffff;border-radius:14px;border:1px solid rgba(62,5,126,0.14);flex-shrink:0;"
+            style="display:block;background:#ffffff;border-radius:14px;border:1px solid rgba(29,78,216,0.18);flex-shrink:0;"
         >
             <rect width=total height=total fill="#ffffff" />
             {dark_rects
@@ -53,7 +54,7 @@ pub fn RealQrCode(data: String, #[prop(default = 128)] size: u32) -> impl IntoVi
                             y=y + quiet
                             width="1"
                             height="1"
-                            fill="#3E057E"
+                            fill="#1E3A8A"
                         />
                     }
                 })

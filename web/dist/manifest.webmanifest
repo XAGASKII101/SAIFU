@@ -6,8 +6,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#eaeaef",
-  "theme_color": "#3e057e",
+  "background_color": "#fffdf7",
+  "theme_color": "#1d4ed8",
   "icons": [
     {
       "src": "/assets/pwa-192.png",

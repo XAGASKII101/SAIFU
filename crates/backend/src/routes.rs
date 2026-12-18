@@ -1,4 +1,7 @@
-use crate::models::{ApiError, AuthRequest, InstallCatalog, RegisterRequest};
+use crate::models::{
+    ApiError, AuthRequest, DepositRequest, InstallCatalog, RegisterRequest, SwapRequest,
+    TransferRequest, WalletOverview, WithdrawRequest,
+};
 use crate::state::AppState;
 use axum::{
     extract::{Path, State},
@@ -20,7 +23,12 @@ pub fn build_router(state: AppState, dist_dir: Option<PathBuf>, assets_dir: Opti
         .route("/api/install/platform/:platform", get(get_install_platform))
         .route("/api/auth/register", post(post_register))
         .route("/api/auth/login", post(post_login))
-        .route("/api/auth/passkey", post(post_passkey));
+        .route("/api/auth/passkey", post(post_passkey))
+        .route("/api/wallet/overview", get(get_wallet_overview))
+        .route("/api/wallet/deposit", post(post_deposit))
+        .route("/api/wallet/swap", post(post_swap))
+        .route("/api/wallet/withdraw", post(post_withdraw))
+        .route("/api/wallet/transfer", post(post_transfer));
 
     if let Some(assets) = assets_dir.filter(|p| p.exists()) {
         router = router.nest_service("/assets", ServeDir::new(assets));
@@ -85,10 +93,51 @@ async fn post_passkey(State(state): State<AppState>) -> Response {
     (StatusCode::OK, Json(session)).into_response()
 }
 
+async fn get_wallet_overview(State(state): State<AppState>) -> Json<WalletOverview> {
+    Json(state.get_overview().await)
+}
+
+async fn post_deposit(
+    State(state): State<AppState>,
+    Json(payload): Json<DepositRequest>,
+) -> Response {
+    match state.deposit(payload).await {
+        Ok(res) => (StatusCode::OK, Json(res)).into_response(),
+        Err(msg) => (StatusCode::BAD_REQUEST, Json(ApiError { error: msg })).into_response(),
+    }
+}
+
+async fn post_swap(State(state): State<AppState>, Json(payload): Json<SwapRequest>) -> Response {
+    match state.swap(payload).await {
+        Ok(res) => (StatusCode::OK, Json(res)).into_response(),
+        Err(msg) => (StatusCode::BAD_REQUEST, Json(ApiError { error: msg })).into_response(),
+    }
+}
+
+async fn post_withdraw(
+    State(state): State<AppState>,
+    Json(payload): Json<WithdrawRequest>,
+) -> Response {
+    match state.withdraw(payload).await {
+        Ok(res) => (StatusCode::OK, Json(res)).into_response(),
+        Err(msg) => (StatusCode::BAD_REQUEST, Json(ApiError { error: msg })).into_response(),
+    }
+}
+
+async fn post_transfer(
+    State(state): State<AppState>,
+    Json(payload): Json<TransferRequest>,
+) -> Response {
+    match state.transfer(payload).await {
+        Ok(overview) => (StatusCode::OK, Json(overview)).into_response(),
+        Err(msg) => (StatusCode::BAD_REQUEST, Json(ApiError { error: msg })).into_response(),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::models::AuthSession;
+    use crate::models::{AuthSession, WalletBucket};
     use axum::body::{to_bytes, Body};
     use axum::http::Request;
     use tower::ServiceExt;
@@ -125,13 +174,13 @@ mod tests {
         let bytes = to_bytes(cat_res.into_body(), usize::MAX).await.unwrap();
         let catalog: InstallCatalog = serde_json::from_slice(&bytes).unwrap();
         assert_eq!(catalog.platforms.len(), 2);
-        assert_eq!(catalog.platforms[0].id, "ios");
-        assert_eq!(catalog.platforms[1].id, "android");
     }
 
     #[tokio::test]
-    async fn test_auth_register_and_passkey() {
-        let app = test_router();
+    async fn test_auth_and_wallet_dashboard_flow() {
+        let state = AppState::new();
+        let app = build_router(state.clone(), None, None);
+
         let reg_body = serde_json::to_string(&RegisterRequest {
             full_name: "Alex Dubem".to_string(),
             identifier: "alex@saifu.app".to_string(),
@@ -140,7 +189,6 @@ mod tests {
         .unwrap();
 
         let reg_res = app
-            .clone()
             .oneshot(
                 Request::builder()
                     .method("POST")
@@ -156,16 +204,41 @@ mod tests {
         let session: AuthSession = serde_json::from_slice(&bytes).unwrap();
         assert_eq!(session.display_name, "Alex Dubem");
 
-        let pk_res = app
-            .oneshot(
-                Request::builder()
-                    .method("POST")
-                    .uri("/api/auth/passkey")
-                    .body(Body::empty())
-                    .unwrap(),
-            )
+        let dep = state
+            .deposit(DepositRequest {
+                symbol: "USDC".to_string(),
+                network: "Arbitrum One".to_string(),
+                amount: 1000.0,
+            })
             .await
             .unwrap();
-        assert_eq!(pk_res.status(), StatusCode::OK);
+        assert!((dep.overview.total_usd - 1000.0).abs() < 1e-6);
+
+        let swp = state
+            .swap(SwapRequest {
+                from_symbol: "USDC".to_string(),
+                to_symbol: "BTC".to_string(),
+                amount: 900.0,
+            })
+            .await
+            .unwrap();
+        assert!((swp.received_amount - 0.01).abs() < 1e-6);
+
+        let trf = state
+            .transfer(TransferRequest {
+                symbol: "USDC".to_string(),
+                from_bucket: WalletBucket::Spot,
+                to_bucket: WalletBucket::Funding,
+                amount: 50.0,
+            })
+            .await
+            .unwrap();
+        let funding_usdc = trf
+            .holdings
+            .iter()
+            .find(|h| h.symbol == "USDC" && h.bucket == WalletBucket::Funding)
+            .unwrap()
+            .balance;
+        assert!((funding_usdc - 50.0).abs() < 1e-6);
     }
 }

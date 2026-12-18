@@ -269,7 +269,7 @@ fn render_mobile_install_card(
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
                 <div style="display:flex;align-items:center;gap:10px;">
                     <PlatformIcon id=p.id.clone() size=22 />
-                    <h3 class="display-font" style="font-size:1.35rem;color:var(--saifu-purple);">
+                    <h3 class="display-font" style="font-size:1.35rem;color:var(--saifu-blue-dark);">
                         {format!("Saifu for {}", p.name)}
                     </h3>
                 </div>
@@ -283,14 +283,14 @@ fn render_mobile_install_card(
             <div class="qr-card-row">
                 <RealQrCode data=qr_data size=128 />
                 <div class="qr-card-info">
-                    <div style="font-weight:700;color:var(--saifu-purple);margin-bottom:4px;">
+                    <div style="font-weight:700;color:var(--saifu-blue-dark);margin-bottom:4px;">
                         {format!("Scan with your {} camera", p.name)}
                     </div>
                     <p style="font-size:0.84rem;color:var(--ink-secondary);margin-bottom:10px;">
                         "Opens the Saifu Web App directly on your phone."
                     </p>
                     <div class="cmd-box" style="margin:0;">
-                        <code class="mono" style="color:var(--saifu-purple);font-weight:600;font-size:0.78rem;">{pwa_url}</code>
+                        <code class="mono" style="color:var(--saifu-blue-dark);font-weight:600;font-size:0.78rem;">{pwa_url}</code>
                         <button
                             class="preset-chip"
                             on:click=move |_| {

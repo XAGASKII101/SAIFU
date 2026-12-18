@@ -5,6 +5,7 @@ edition.workspace = true
 
 [dependencies]
 gloo-net = "0.6"
+gloo-timers = "0.3"
 js-sys = "0.3"
 leptos = { version = "0.6", features = ["csr"] }
 qrcode = { version = "0.14", default-features = false }
